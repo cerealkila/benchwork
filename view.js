@@ -84,6 +84,7 @@ function stepBody(s,st,i,r){
   if(st.k==='code'){
     var T=chosenT(),needT=st.code.some(function(l){return l[0].indexOf('{T}')>=0});
     if(needT&&T===null)h+='<div class="miss">You haven\'t chosen a threshold yet. Go back two steps and set one first.</div>';
+    if(idx(curStep().s.id)>=2&&curStep().s.steps.findIndex(function(x){return x.k==='code'})===i)h+='<div class="see"><b>Before your first cell today</b>In Colab, choose Runtime, then Run all, and wait for it to finish. Then click your last cell and press + Code.</div>';
     h+=codeBox(st,T);
     var out=st.out;if(out==='{CROSSTAB}')out=T===null?'':crosstab(T);
     if(out)h+='<div class="out"><b>You should see</b><div class="pre">'+esc(out)+'</div></div>'+(st.loose?'<p class="note">Your spacing or last digits may differ slightly.</p>':/\nname|\nkind/.test(out)?'<p class="note">Colab draws this as a neat table.</p>':'');
@@ -188,7 +189,7 @@ function stage(j){var e=EN[j],c=$('#rig'),f=fit(c),g=f.g,W=f.w-40;g.clearRect(0,
   $('#cnt').textContent=e[2];$$('[data-a=stage]').forEach(function(b,i){b.setAttribute('aria-checked',i===j)})}
 
 /* Show it */
-var DOCS=[['readme','README for GitHub','The front page of your repo. Paste it into README.md.'],['report','Two-page report','An outline with your numbers in place, for lecturers and graduate schools.'],['linkedin','LinkedIn project','Goes in the Projects section of your profile.'],['post','LinkedIn post','Goes with your envelope spectrum picture.'],['cv','CV lines','Goes under Projects on your CV.'],['lecturer','Message to a lecturer','Asks for feedback and a machine to test on.']];
+var DOCS=[['readme','README for GitHub','The front page of your repo. Paste it into README.md.'],['report','Two-page report','An outline with your numbers in place, for lecturers and graduate schools.'],['linkedin','LinkedIn project','Goes in the Projects section of your profile.'],['post','LinkedIn post','Goes with your envelope spectrum picture.'],['cv','CV lines','Goes under Projects on your CV.'],['early','First message to a lecturer','Send this now, while you\'re still working on the project.'],['lecturer','Message when you\'ve finished','Asks for feedback and a machine to test on.']];
 function show(){
   var d=drafts(),n=P.sessions.filter(function(s){return ses(s.id).done}).length;
   main.innerHTML='<header class="top"><h1>Show your work</h1><p>These drafts write themselves from the results you check in each session. Edit them until they sound like you.</p></header>'
@@ -206,7 +207,7 @@ function doc(id){
   var d=DOCS.find(function(x){return x[0]===id});if(!d){show();return}
   var g=drafts()[id],ed=typeof o.edits[id]==='string';
   main.innerHTML=h+'<h1 style="margin-top:8px">'+d[1]+'</h1><p style="margin-top:8px">'+d[2]+'</p>'
-   +(id==='lecturer'?'<label class="f" for="w-l">Lecturer\'s title and surname</label><input id="w-l" data-own="lecturer" maxlength="80" placeholder="Dr. Mensah" value="'+esc(o.v.lecturer||'')+'"><label class="f" for="w-t">What they work on</label><input id="w-t" data-own="topic" maxlength="120" placeholder="machine vibration" value="'+esc(o.v.topic||'')+'">':'')
+   +(id==='lecturer'||id==='early'?'<label class="f" for="w-l">Lecturer\'s title and surname</label><input id="w-l" data-own="lecturer" maxlength="80" placeholder="Dr. Mensah" value="'+esc(o.v.lecturer||'')+'"><label class="f" for="w-t">What they work on</label><input id="w-t" data-own="topic" maxlength="120" placeholder="machine vibration" value="'+esc(o.v.topic||'')+'">':'')
    +'<div id="miss">'+missBox(g)+'</div><div class="acts"><button class="btn" data-a="send">Send</button><button class="btn quiet" data-a="copydoc">Copy</button></div><p class="note" id="edn">'+(ed?'You\'re seeing your edited version. New results won\'t change it.':'You can edit this. Your changes are saved.')+'</p><button class="link" data-a="redraft"'+(ed?'':' hidden')+'>Replace my edits with a fresh draft</button><label for="draft" hidden>Draft</label><textarea class="draft" id="draft" aria-label="'+d[1]+'" data-doc="'+id+'" maxlength="29000">'+esc(ed?o.edits[id]:g.text)+'</textarea></div>';
 }
 function missBox(g){return g.miss.length?'<div class="miss"><b>Not in this draft yet</b><ul>'+g.miss.map(function(m){return '<li>'+esc(m)+'</li>'}).join('')+'</ul></div>':''}
@@ -224,7 +225,7 @@ function help(){
 function findHelp(q){
   var stop={error:1,the:1,is:1,not:1,a:1,to:1,'in':1,of:1,my:1,line:1,file:1,and:1,on:1,i:1,for:1},ws=(q.toLowerCase().match(/[a-z0-9.]+/g)||[]).filter(function(w){return w.length>1&&!stop[w]}),err=(q.match(/[A-Z][A-Za-z]+Error/)||[''])[0].toLowerCase(),n=0;
   function hit(x){if(!q.trim())return true;var t=(x[0]+' '+x[1]).toLowerCase();if(err)return x[0].toLowerCase().indexOf(err)>=0;return ws.length?ws.every(function(w){return t.indexOf(w)>=0}):t.indexOf(q.trim().toLowerCase())>=0}
-  function sec(t,L){L=L.filter(hit);n+=L.length;return L.length?'<h2 style="margin:0 0 10px">'+t+'</h2>'+L.map(function(x){return '<details class="item"><summary>'+esc(x[0])+'</summary><div><p>'+fmt(x[1])+'</p></div></details>'}).join('')+'<div style="height:28px"></div>':''}
+  function sec(t,L){L=L.filter(hit);n+=L.length;return L.length?'<h2 style="margin:0 0 10px">'+t+'</h2>'+L.map(function(x){return '<details class="item"><summary>'+esc(x[0])+'</summary><div>'+paras(x[1].split('\n'))+'</div></details>'}).join('')+'<div style="height:28px"></div>':''}
   var h=sec('Errors and problems',HELP.errors)+sec('How to',HELP.how)+sec('What words mean',HELP.words);
   $('#found').innerHTML=n?h:'<h2>Nothing matches that</h2><p style="margin-top:8px">Try only the error\'s name, such as TypeError. If that doesn\'t help, send Claude a screenshot of the whole error and your cell.</p>';
 }

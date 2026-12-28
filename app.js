@@ -1,6 +1,6 @@
 'use strict';
 /* Data, saving, schedule and drafts */
-var APP='benchwork',VERSION='1.0',db,S={set:null,ses:{},res:{},own:{},ideas:[]};
+var APP='benchwork',VERSION='1.1',db,S={set:null,ses:{},res:{},own:{},ideas:[]};
 function openDB(){return new Promise(function(ok,no){
   var r=indexedDB.open(APP,1);
   r.onupgradeneeded=function(){r.result.createObjectStore('items',{keyPath:'id'})};
@@ -169,5 +169,7 @@ function drafts(){
   end('lecturer','Good morning'+(sn?' '+sn:'')+',\n\nI\'m a third-year mechanical engineering student. I\'ve just finished a project that finds damage in motor bearings from vibration recordings. '
    +(o1?'I calculated the frequency the damage should produce and found it in real data to within '+off(v.envOuter,v.predOuter)+'%. ':'')
    +(link?'The code and a two-page report are here: '+link:'')+'\n\n'+(tp?'I\'m writing to you because of your work on '+tp+'. ':'')+'Could I have 15 minutes of your time for feedback on it? I\'d also like to test the method on a real machine, and I\'d be glad to help with any project in your lab.\n\nThank you,'+(nm?'\n'+nm:''));
+  miss=[];if(!sn)miss.push('The lecturer\'s name');if(!tp)miss.push('What they work on');if(!nm)miss.push('Your name');
+  end('early','Good morning'+(sn?' '+sn:'')+',\n\nI\'m a third-year mechanical engineering student. I\'m working on a project that finds damage in motor bearings from public vibration recordings, using Python.\n\n'+(tp?'I\'m writing to you because of your work on '+tp+'. ':'')+'Could I help with a project in your lab, even with small tasks? I can give about four hours a week. I\'d also be grateful for any advice on what to learn next.\n\nThank you,'+(nm?'\n'+nm:''));
   return out;
 }
